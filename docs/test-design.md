@@ -61,4 +61,32 @@ Each service in our Course Registration System solves a different type of proble
 
 * **Techniques:** Control-Flow Graph (CFG) & McCabe Basis Path Testing (`docs/cfg-basis-paths.md`), FIFO Queue & Duplicate Checks, End-to-End Integration Testing.
 
-*(Test method names will be added when `feat/waitlist` is merged.)*
+#### Test Case List (`WaitlistServiceTest` — 12 Behavior Tests + `facadeProvidesService`)
+
+| ID | Test Method | Technique & Type | Inputs | Expected Result | Why We Chose This Test (Justification) |
+|---|---|---|---|---|---|
+| **WL-01** | `addsStudentToWaitlistWhenCourseIsFull` | EP — Valid Waitlist | Full course (`cap = 1`), new student `ali` | `WAITLISTED`; `ali` in waitlist, `enrolledCourses` unchanged | Verifies waitlisting succeeds when full without enrolling the student. |
+| **WL-02** | `rejectsAddToWaitlistWhenCourseHasCapacity` | EP — Invalid Waitlist | Open course (`cap = 2`), `ali` | `REJECTED`; waitlist remains empty | Ensures students cannot be waitlisted when seats are available. |
+| **WL-03** | `rejectsAddToWaitlistWhenStudentAlreadyEnrolledById` | ID-based Duplicate Check | Full course with `enrolledStudent`, new `Student` with same ID | `REJECTED`; waitlist unchanged | Verifies duplicate check uses `studentId` rather than object reference. |
+| **WL-04** | `rejectsAddToWaitlistWhenStudentAlreadyWaitlistedById` | ID-based Duplicate Check | Full course with `ali` waitlisted, new `Student` with `ali`'s ID | `REJECTED`; waitlist size stays `1` | Prevents the same student from occupying multiple waitlist slots. |
+| **WL-05** | `preservesFifoOrderWhenAddingMultipleStudents` | FIFO Queue Order | `ali`, `ayse`, `mehmet` added sequentially | `WAITLISTED` for all 3; `pollWaitlist` returns `ali`, `ayse`, `mehmet` | Confirms first-in, first-out ordering of the waitlist. |
+| **WL-06** | `promoteReturnsNullWithoutTouchingQueueWhenNoCapacity` | Basis Path P2 | Full course (`cap = 1`), `ali` in waitlist | `null`; `ali` remains in waitlist | Verifies promotion does not consume the queue when no seat is free. |
+| **WL-07** | `promoteReturnsNullWhenWaitlistIsEmpty` | Basis Path P3 | Open course (`cap = 2`), empty waitlist | `null`; enrolled list empty | Covers the empty-queue exit path of the `while` loop. |
+| **WL-08** | `promoteEnrollsFirstEligibleCandidateAndUpdatesBothRecords` | Basis Path P6 | Open course, `[ali, ayse]` waitlisted, `s -> true` | Returns `ali`; `ali` enrolled on both sides, `ayse` stays waitlisted | Verifies happy-path promotion updates both `Course` and `Student`. |
+| **WL-09** | `promoteSkipsIneligibleCandidateAndPromotesNext` | Basis Path P5 | Open course, `[ali, ayse]` waitlisted, `s -> s == ayse` | Returns `ayse`; `ali` removed & not enrolled, `ayse` enrolled | Verifies ineligible candidates are discarded and the next eligible one is promoted. |
+| **WL-10** | `promoteSkipsAlreadyEnrolledCandidateById` | Basis Path P4 | Open course with `enrolledStudent`, `[duplicateEnrolled, ali]` waitlisted | Returns `ali`; `duplicateEnrolled` skipped | Ensures already-enrolled IDs in the queue are skipped without error. |
+| **WL-11** | `promoteReturnsNullAndEmptiesQueueWhenNoEligibleCandidate` | Loop Exhaustion | Open course, `[ali, ayse]` waitlisted, `s -> false` | `null`; waitlist is empty | Confirms all ineligible candidates are drained before returning `null`. |
+| **WL-12** | `throwsForNullArguments` | Basis Path P1 & Exception | `null` student/course in `addToWaitlist`; `null` course/predicate in `promoteNextStudent` | `IllegalArgumentException` | Protects both methods from `null` arguments. |
+
+#### Integration Test Case List (`RegistrationSystemTest` — 8 End-to-End Tests)
+
+| ID | Test Method | Technique & Type | Inputs | Expected Result | Why We Chose This Test (Justification) |
+|---|---|---|---|---|---|
+| **INT-01** | `registersEligibleStudentWhenCourseHasCapacity` | Integration — Happy Path | Valid active student, open course, `12` credits | `ENROLLED`; both records updated | Verifies `Validation`, `Eligibility`, and `Enrollment` work together. |
+| **INT-02** | `waitlistsSecondStudentWhenCourseIsFull` | Integration — Waitlist (R8) | Course (`cap = 1`), `ali` then `ayse` | `ENROLLED` then `WAITLISTED`; `ayse` in waitlist only | Verifies `RegistrationSystem.register` delegates to `WaitlistService` when full. |
+| **INT-03** | `rejectsInvalidStudentIdAndInvalidCourseCode` | Integration — Decision Table (R1, R2) | Invalid student ID `"12345"`, invalid course code `"swe431"` | `REJECTED`; no state changes | Confirms format validation blocks registration before eligibility/enrollment. |
+| **INT-04** | `rejectsInactiveMissingPrerequisiteAndOverCreditLimit` | Integration — Eligibility (R3–R5) | Inactive student, missing prereq, `28 + 3 > 30` credits | `REJECTED`; no state changes | Confirms `EligibilityService` rejections propagate through `RegistrationSystem`. |
+| **INT-05** | `rejectsDuplicateRegistrationForSameStudent` | Integration — Duplicate (R6) | `ali` registers twice for same course | `ENROLLED` then `REJECTED`; no duplicate entry | Confirms duplicate registration is rejected end-to-end. |
+| **INT-06** | `fullFlowRegisterWaitlistWithdrawAndPromote` | Integration — Full Lifecycle | `register(ali)` → `register(ayse)` → `withdraw(ali)` → `promoteNextStudent` | `ayse` promoted; `ali` removed, `ayse` enrolled | Tests the complete registration, waitlist, withdrawal, and promotion lifecycle. |
+| **INT-07** | `promoteNextStudentUsesCreditLookupToSkipIneligibleCandidate` | Integration — Credit Lookup | `ayse` (`29` cr) then `mehmet` (`15` cr) waitlisted | `ayse` skipped, `mehmet` promoted | Verifies `ToIntFunction` credit lookup integrates with `EligibilityService`. |
+| **INT-08** | `throwsForNullOrNegativeArguments` | Integration — Exception | `null` args or `-1` credits in `register` / `promoteNextStudent` | `IllegalArgumentException` | Verifies facade-level argument guards. |

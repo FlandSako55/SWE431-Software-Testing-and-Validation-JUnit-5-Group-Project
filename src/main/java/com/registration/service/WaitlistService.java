@@ -18,7 +18,18 @@ public class WaitlistService {
      * @throws IllegalArgumentException argümanlardan biri null ise
      */
     public EnrollmentStatus addToWaitlist(Student student, Course course) {
-        throw new UnsupportedOperationException("TODO: Implement in your branch");
+        if (student == null || course == null) {
+            throw new IllegalArgumentException("Student and course are required");
+        }
+        if (course.getEnrolledStudents().size() < course.getCapacity()) {
+            return EnrollmentStatus.REJECTED;
+        }
+        String studentId = student.getStudentId();
+        if (course.isEnrolled(studentId) || course.isWaitlisted(studentId)) {
+            return EnrollmentStatus.REJECTED;
+        }
+        course.addToWaitlist(student);
+        return EnrollmentStatus.WAITLISTED;
     }
 
     /**
@@ -32,6 +43,24 @@ public class WaitlistService {
      * @throws IllegalArgumentException argümanlardan biri null ise
      */
     public Student promoteNextStudent(Course course, Predicate<Student> eligibility) {
-        throw new UnsupportedOperationException("TODO: Implement in your branch");
+        if (course == null || eligibility == null) {
+            throw new IllegalArgumentException("Course and eligibility predicate are required");
+        }
+        if (course.getEnrolledStudents().size() >= course.getCapacity()) {
+            return null;
+        }
+        Student candidate;
+        while ((candidate = course.pollWaitlist()) != null) {
+            if (course.isEnrolled(candidate.getStudentId())) {
+                continue;
+            }
+            if (!eligibility.test(candidate)) {
+                continue;
+            }
+            course.addEnrolledStudent(candidate);
+            candidate.enrollInCourse(course.getCourseCode());
+            return candidate;
+        }
+        return null;
     }
 }

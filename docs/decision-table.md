@@ -26,14 +26,14 @@ When a student tries to register for a course (with non-null inputs and `current
 
 | Rule | Meaning | Test Class & Method |
 |---|---|---|
-| **R1** | Invalid student ID | `ValidationServiceTest` & `RegistrationSystemTest` |
-| **R2** | Invalid course code | `ValidationServiceTest` & `RegistrationSystemTest` |
+| **R1** | Invalid student ID | `ValidationServiceTest` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
+| **R2** | Invalid course code | `ValidationServiceTest` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
 | **R3** | Inactive student | `EligibilityServiceTest#inactiveStudentIsIneligible` |
 | **R4** | Missing or uncompleted prerequisite | `EligibilityServiceTest#missingPrerequisiteIsIneligible` |
 | **R5** | Total credits exceed `maxCredits` | `EligibilityServiceTest#checksCreditLimitBoundaries` (`28 + 3 > 30`) |
-| **R6** | Student is already enrolled or waitlisted | `EnrollmentServiceTest` & `WaitlistServiceTest` |
+| **R6** | Student is already enrolled or waitlisted | `EnrollmentServiceTest` & `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyEnrolledById`, `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyWaitlistedById` |
 | **R7** | Valid, eligible student and free seat exists | `EligibilityServiceTest#eligibleWhenAllConditionsHold` & `EnrollmentServiceTest` |
-| **R8** | Valid, eligible student and course is full | `WaitlistServiceTest` & `RegistrationSystemTest` |
+| **R8** | Valid, eligible student and course is full | `WaitlistServiceTest#addsStudentToWaitlistWhenCourseIsFull` & `RegistrationSystemTest#waitlistsSecondStudentWhenCourseIsFull` |
 
 ---
 
