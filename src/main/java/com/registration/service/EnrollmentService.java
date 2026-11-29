@@ -13,7 +13,10 @@ public class EnrollmentService {
      * @throws IllegalArgumentException ders null ise
      */
     public boolean hasCapacity(Course course) {
-        throw new UnsupportedOperationException("TODO: Implement in your branch");
+        if (course == null) {
+            throw new IllegalArgumentException("Course is required");
+        }
+        return course.getEnrolledStudents().size() < course.getCapacity();
     }
 
     /**
@@ -22,11 +25,25 @@ public class EnrollmentService {
      *
      * @param student kayıt isteğinde bulunan öğrenci
      * @param course kayıt istenen ders
-     * @return başarılıysa {@code ENROLLED}. Ders doluysa veya öğrenci zaten
-     *         derse ya da bekleme listesine kayıtlıysa değişiklik yapmadan {@code REJECTED}
+     * @return başarılıysa {@code ENROLLED}; dolu veya tekrar kayıt durumunda {@code REJECTED}
      * @throws IllegalArgumentException argümanlardan biri null ise
      */
     public EnrollmentStatus enroll(Student student, Course course) {
-        throw new UnsupportedOperationException("TODO: Implement in your branch");
+        if (student == null || course == null) {
+            throw new IllegalArgumentException("Student and course are required");
+        }
+
+        // Student nesneleri farklı olsa da aynı öğrenci numarası aynı kişiyi belirtir.
+        String studentId = student.getStudentId();
+        if (!hasCapacity(course)
+                || course.isEnrolled(studentId)
+                || course.isWaitlisted(studentId)) {
+            return EnrollmentStatus.REJECTED;
+        }
+
+        // Başarılı kayıt için ders ve öğrenci tarafındaki listeleri birlikte güncelle.
+        course.addEnrolledStudent(student);
+        student.enrollInCourse(course.getCourseCode());
+        return EnrollmentStatus.ENROLLED;
     }
 }
