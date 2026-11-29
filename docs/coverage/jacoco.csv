@@ -1,0 +1,10 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+course-registration-system,com.registration.service,WaitlistService,0,82,0,22,0,23,0,14,0,3
+course-registration-system,com.registration.service,EligibilityService,0,48,0,16,0,9,0,11,0,3
+course-registration-system,com.registration.service,EnrollmentService,0,55,0,14,0,14,0,10,0,3
+course-registration-system,com.registration.service,ValidationService,0,32,0,8,0,5,0,8,0,4
+course-registration-system,com.registration.service,WithdrawalService,0,52,0,12,0,15,0,8,0,2
+course-registration-system,com.registration.model,Student,3,62,0,0,1,21,1,10,1,10
+course-registration-system,com.registration.model,EnrollmentStatus,0,21,0,0,0,4,0,1,0,1
+course-registration-system,com.registration.model,Course,3,111,0,6,1,33,1,18,1,15
+course-registration-system,com.registration,RegistrationSystem,0,125,0,18,0,25,0,19,0,10

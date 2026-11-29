@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>WaitlistService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">course-registration-system</a> &gt; <a href="index.source.html" class="el_package">com.registration.service</a> &gt; <span class="el_source">WaitlistService.java</span></div><h1>WaitlistService.java</h1><pre class="source lang-java linenums">package com.registration.service;
+
+import com.registration.model.Course;
+import com.registration.model.EnrollmentStatus;
+import com.registration.model.Student;
+
+import java.util.function.Predicate;
+
+<span class="fc" id="L9">public class WaitlistService {</span>
+    /**
+     * Bilgileri doğrulanmış ve uygun bulunan öğrenciyi, kontenjanı dolu dersin
+     * bekleme listesinin sonuna ekler. Ders kaydını ve sırayı öğrenci numarasıyla kontrol eder.
+     *
+     * @param student bekleme listesine girmek isteyen öğrenci
+     * @param course kayıt istenen ders
+     * @return başarılıysa {@code WAITLISTED}. Kontenjan varsa veya öğrenci zaten
+     *         derse ya da bekleme listesine kayıtlıysa değişiklik yapmadan {@code REJECTED}
+     * @throws IllegalArgumentException argümanlardan biri null ise
+     */
+    public EnrollmentStatus addToWaitlist(Student student, Course course) {
+<span class="fc bfc" id="L21" title="All 4 branches covered.">        if (student == null || course == null) {</span>
+<span class="fc" id="L22">            throw new IllegalArgumentException(&quot;Student and course are required&quot;);</span>
+        }
+<span class="fc bfc" id="L24" title="All 2 branches covered.">        if (course.getEnrolledStudents().size() &lt; course.getCapacity()) {</span>
+<span class="fc" id="L25">            return EnrollmentStatus.REJECTED;</span>
+        }
+<span class="fc" id="L27">        String studentId = student.getStudentId();</span>
+<span class="fc bfc" id="L28" title="All 4 branches covered.">        if (course.isEnrolled(studentId) || course.isWaitlisted(studentId)) {</span>
+<span class="fc" id="L29">            return EnrollmentStatus.REJECTED;</span>
+        }
+<span class="fc" id="L31">        course.addToWaitlist(student);</span>
+<span class="fc" id="L32">        return EnrollmentStatus.WAITLISTED;</span>
+    }
+
+    /**
+     * Boş kontenjan varsa adayları listeye giriş sırasıyla değerlendirir ve
+     * derse henüz kayıtlı olmayan ilk uygun öğrenciye kadar kuyruktan çıkarır.
+     * Derse alınan öğrencinin kaydını ve ders listesini günceller.
+     *
+     * @param course bekleme listesi işlenen ders
+     * @param eligibility her adayın mevcut kredisini kullanan uygunluk kontrolü
+     * @return derse alınan öğrenci, boş kontenjan veya uygun aday yoksa {@code null}
+     * @throws IllegalArgumentException argümanlardan biri null ise
+     */
+    public Student promoteNextStudent(Course course, Predicate&lt;Student&gt; eligibility) {
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (course == null || eligibility == null) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;Course and eligibility predicate are required&quot;);</span>
+        }
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        if (course.getEnrolledStudents().size() &gt;= course.getCapacity()) {</span>
+<span class="fc" id="L50">            return null;</span>
+        }
+        Student candidate;
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        while ((candidate = course.pollWaitlist()) != null) {</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">            if (course.isEnrolled(candidate.getStudentId())) {</span>
+<span class="fc" id="L55">                continue;</span>
+            }
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (!eligibility.test(candidate)) {</span>
+<span class="fc" id="L58">                continue;</span>
+            }
+<span class="fc" id="L60">            course.addEnrolledStudent(candidate);</span>
+<span class="fc" id="L61">            candidate.enrollInCourse(course.getCourseCode());</span>
+<span class="fc" id="L62">            return candidate;</span>
+        }
+<span class="fc" id="L64">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

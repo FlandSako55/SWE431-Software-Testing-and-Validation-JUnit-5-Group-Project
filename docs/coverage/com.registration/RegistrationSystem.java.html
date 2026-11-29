@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegistrationSystem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">course-registration-system</a> &gt; <a href="index.source.html" class="el_package">com.registration</a> &gt; <span class="el_source">RegistrationSystem.java</span></div><h1>RegistrationSystem.java</h1><pre class="source lang-java linenums">package com.registration;
+
+import com.registration.model.Course;
+import com.registration.model.EnrollmentStatus;
+import com.registration.model.Student;
+import com.registration.service.EligibilityService;
+import com.registration.service.EnrollmentService;
+import com.registration.service.ValidationService;
+import com.registration.service.WaitlistService;
+import com.registration.service.WithdrawalService;
+
+import java.util.function.ToIntFunction;
+
+/** Ders kaydı, kayıt silme ve bekleme listesinden öğrenci alma işlemlerinin giriş noktası. */
+<span class="fc" id="L15">public class RegistrationSystem {</span>
+<span class="fc" id="L16">    private final ValidationService validationService = new ValidationService();</span>
+<span class="fc" id="L17">    private final EligibilityService eligibilityService = new EligibilityService();</span>
+<span class="fc" id="L18">    private final EnrollmentService enrollmentService = new EnrollmentService();</span>
+<span class="fc" id="L19">    private final WithdrawalService withdrawalService = new WithdrawalService();</span>
+<span class="fc" id="L20">    private final WaitlistService waitlistService = new WaitlistService();</span>
+
+    /**
+     * İsteği doğrular ve uygun öğrenciyi derse kaydeder veya bekleme listesine alır.
+     *
+     * @param student kayıt isteğinde bulunan öğrenci
+     * @param course kayıt istenen ders
+     * @param currentCredits bu ders eklenmeden önce öğrencinin kayıtlı olduğu toplam kredi
+     * @return kayıt veya bekleme listesi işleminin sonucu
+     * @throws IllegalArgumentException öğrenci veya ders null ise ya da kredi negatifse
+     */
+    public EnrollmentStatus register(Student student, Course course, int currentCredits) {
+<span class="fc bfc" id="L32" title="All 6 branches covered.">        if (student == null || course == null || currentCredits &lt; 0) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(&quot;Student and course are required, and credits must be nonnegative&quot;);</span>
+        }
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (!validationService.isValidStudentId(student.getStudentId())</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">                || !validationService.isValidCourseCode(course.getCourseCode())</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">                || !eligibilityService.isEligible(student, course, currentCredits)) {</span>
+<span class="fc" id="L38">            return EnrollmentStatus.REJECTED;</span>
+        }
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (enrollmentService.hasCapacity(course)) {</span>
+<span class="fc" id="L41">            return enrollmentService.enroll(student, course);</span>
+        }
+<span class="fc" id="L43">        return waitlistService.addToWaitlist(student, course);</span>
+    }
+
+    /** Varsa ders kaydını siler ve kaydın silinip silinmediğini döndürür. */
+    public boolean withdraw(Student student, Course course) {
+<span class="fc" id="L48">        return withdrawalService.withdraw(student, course);</span>
+    }
+
+    /**
+     * Boş kontenjana bekleme listesindeki ilk uygun öğrenciyi alır.
+     *
+     * @param course boş kontenjanı olan ders
+     * @param currentCredits her adayın kayıtlı olduğu toplam krediyi sağlayan işlev
+     * @return derse alınan öğrenci, kimse alınmadıysa {@code null}
+     * @throws IllegalArgumentException ders veya kredi sorgulama işlevi null ise
+     */
+    public Student promoteNextStudent(Course course, ToIntFunction&lt;Student&gt; currentCredits) {
+<span class="fc bfc" id="L60" title="All 4 branches covered.">        if (course == null || currentCredits == null) {</span>
+<span class="fc" id="L61">            throw new IllegalArgumentException(&quot;Course and credit lookup are required&quot;);</span>
+        }
+<span class="fc" id="L63">        return waitlistService.promoteNextStudent(course,</span>
+<span class="fc" id="L64">                student -&gt; eligibilityService.isEligible(student, course, currentCredits.applyAsInt(student)));</span>
+    }
+
+    public ValidationService getValidationService() {
+<span class="fc" id="L68">        return validationService;</span>
+    }
+
+    public EligibilityService getEligibilityService() {
+<span class="fc" id="L72">        return eligibilityService;</span>
+    }
+
+    public EnrollmentService getEnrollmentService() {
+<span class="fc" id="L76">        return enrollmentService;</span>
+    }
+
+    public WithdrawalService getWithdrawalService() {
+<span class="fc" id="L80">        return withdrawalService;</span>
+    }
+
+    public WaitlistService getWaitlistService() {
+<span class="fc" id="L84">        return waitlistService;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

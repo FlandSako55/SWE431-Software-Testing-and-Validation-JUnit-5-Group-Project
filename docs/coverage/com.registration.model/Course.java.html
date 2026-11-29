@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Course.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">course-registration-system</a> &gt; <a href="index.source.html" class="el_package">com.registration.model</a> &gt; <span class="el_source">Course.java</span></div><h1>Course.java</h1><pre class="source lang-java linenums">package com.registration.model;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+
+public class Course {
+    private final String courseCode;
+    private final String title;
+    private final int credits;
+    private final int capacity;
+<span class="fc" id="L16">    private final Set&lt;String&gt; prerequisites = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L17">    private final List&lt;Student&gt; enrolledStudents = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L18">    private final Queue&lt;Student&gt; waitlist = new LinkedList&lt;&gt;();</span>
+
+<span class="fc" id="L20">    public Course(String courseCode, String title, int credits, int capacity) {</span>
+<span class="fc" id="L21">        this.courseCode = courseCode;</span>
+<span class="fc" id="L22">        this.title = title;</span>
+<span class="fc" id="L23">        this.credits = credits;</span>
+<span class="fc" id="L24">        this.capacity = capacity;</span>
+<span class="fc" id="L25">    }</span>
+
+    public String getCourseCode() {
+<span class="fc" id="L28">        return courseCode;</span>
+    }
+
+    public String getTitle() {
+<span class="nc" id="L32">        return title;</span>
+    }
+
+    public int getCredits() {
+<span class="fc" id="L36">        return credits;</span>
+    }
+
+    public int getCapacity() {
+<span class="fc" id="L40">        return capacity;</span>
+    }
+
+    public Set&lt;String&gt; getPrerequisites() {
+<span class="fc" id="L44">        return prerequisites;</span>
+    }
+
+    public List&lt;Student&gt; getEnrolledStudents() {
+<span class="fc" id="L48">        return enrolledStudents;</span>
+    }
+
+    public Queue&lt;Student&gt; getWaitlist() {
+<span class="fc" id="L52">        return waitlist;</span>
+    }
+
+    public void addPrerequisite(String courseCode) {
+<span class="fc" id="L56">        prerequisites.add(courseCode);</span>
+<span class="fc" id="L57">    }</span>
+
+    public void addEnrolledStudent(Student student) {
+<span class="fc" id="L60">        enrolledStudents.add(student);</span>
+<span class="fc" id="L61">    }</span>
+
+    public void removeEnrolledStudent(Student student) {
+<span class="fc" id="L64">        enrolledStudents.remove(student);</span>
+<span class="fc" id="L65">    }</span>
+
+    public void addToWaitlist(Student student) {
+<span class="fc" id="L68">        waitlist.add(student);</span>
+<span class="fc" id="L69">    }</span>
+
+    public Student pollWaitlist() {
+<span class="fc" id="L72">        return waitlist.poll();</span>
+    }
+
+    /**
+     * Verilen numaraya sahip öğrencinin derse kayıtlı olup olmadığını kontrol eder.
+     * Öğrenci nesnelerini değil öğrenci numaralarını karşılaştırır.
+     *
+     * @param studentId aranan öğrenci numarası
+     * @return bu numarayla kayıtlı bir öğrenci varsa {@code true}, null ise {@code false}
+     */
+    public boolean isEnrolled(String studentId) {
+<span class="fc" id="L83">        return containsStudentId(enrolledStudents, studentId);</span>
+    }
+
+    /**
+     * Verilen numaraya sahip öğrencinin bekleme listesinde olup olmadığını kontrol eder.
+     * Öğrenci nesnelerini değil öğrenci numaralarını karşılaştırır.
+     *
+     * @param studentId aranan öğrenci numarası
+     * @return bu numarayla bekleyen bir öğrenci varsa {@code true}, null ise {@code false}
+     */
+    public boolean isWaitlisted(String studentId) {
+<span class="fc" id="L94">        return containsStudentId(waitlist, studentId);</span>
+    }
+
+    private static boolean containsStudentId(Collection&lt;Student&gt; students, String studentId) {
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (studentId == null) {</span>
+<span class="fc" id="L99">            return false;</span>
+        }
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        for (Student student : students) {</span>
+<span class="fc bfc" id="L102" title="All 2 branches covered.">            if (studentId.equals(student.getStudentId())) {</span>
+<span class="fc" id="L103">                return true;</span>
+            }
+<span class="fc" id="L105">        }</span>
+<span class="fc" id="L106">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

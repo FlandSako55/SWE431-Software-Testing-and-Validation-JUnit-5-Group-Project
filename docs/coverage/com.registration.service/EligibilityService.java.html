@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="tr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EligibilityService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">course-registration-system</a> &gt; <a href="index.source.html" class="el_package">com.registration.service</a> &gt; <span class="el_source">EligibilityService.java</span></div><h1>EligibilityService.java</h1><pre class="source lang-java linenums">package com.registration.service;
+
+import com.registration.model.Course;
+import com.registration.model.Student;
+
+<span class="fc" id="L6">public class EligibilityService {</span>
+    /**
+     * Öğrencinin aktif olup olmadığını, ön koşulları tamamlayıp tamamlamadığını
+     * ve dersi eklediğinde kredi sınırını aşıp aşmadığını kontrol eder.
+     *
+     * @param student kayıt olmak isteyen öğrenci
+     * @param course kayıt istenen ders
+     * @param currentCredits bu ders eklenmeden önce öğrencinin kayıtlı olduğu toplam kredi
+     * @return tüm uygunluk koşullarının karşılanıp karşılanmadığı
+     * @throws IllegalArgumentException öğrenci veya ders null ise ya da mevcut kredi negatifse
+     */
+    public boolean isEligible(Student student, Course course, int currentCredits) {
+<span class="fc bfc" id="L18" title="All 6 branches covered.">        if (student == null || course == null || currentCredits &lt; 0) {</span>
+<span class="fc" id="L19">            throw new IllegalArgumentException(&quot;Student and course are required, and current credits must be nonnegative&quot;);</span>
+        }
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        return student.isActive()</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">                &amp;&amp; hasMetPrerequisites(student, course)</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                &amp;&amp; currentCredits + course.getCredits() &lt;= student.getMaxCredits();</span>
+    }
+
+    /**
+     * Öğrencinin dersin tüm ön koşullarını tamamlayıp tamamlamadığını kontrol eder.
+     *
+     * @param student tamamladığı dersler kontrol edilen öğrenci
+     * @param course ön koşulları kontrol edilen ders
+     * @return tüm ön koşullar karşılanmışsa veya ön koşul yoksa {@code true}
+     * @throws IllegalArgumentException argümanlardan biri null ise
+     */
+    public boolean hasMetPrerequisites(Student student, Course course) {
+<span class="fc bfc" id="L35" title="All 4 branches covered.">        if (student == null || course == null) {</span>
+<span class="fc" id="L36">            throw new IllegalArgumentException(&quot;Student and course are required&quot;);</span>
+        }
+<span class="fc" id="L38">        return student.getCompletedCourses().containsAll(course.getPrerequisites());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
