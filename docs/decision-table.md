@@ -26,14 +26,14 @@ When a student tries to register for a course (with non-null inputs and `current
 
 | Rule | Meaning | Test Class & Method |
 |---|---|---|
-| **R1** | Invalid student ID | `ValidationServiceTest` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
-| **R2** | Invalid course code | `ValidationServiceTest` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
-| **R3** | Inactive student | `EligibilityServiceTest#inactiveStudentIsIneligible` |
-| **R4** | Missing or uncompleted prerequisite | `EligibilityServiceTest#missingPrerequisiteIsIneligible` |
-| **R5** | Total credits exceed `maxCredits` | `EligibilityServiceTest#checksCreditLimitBoundaries` (`28 + 3 > 30`) |
-| **R6** | Student is already enrolled or waitlisted | `EnrollmentServiceTest` & `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyEnrolledById`, `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyWaitlistedById` |
-| **R7** | Valid, eligible student and free seat exists | `EligibilityServiceTest#eligibleWhenAllConditionsHold` & `EnrollmentServiceTest` |
-| **R8** | Valid, eligible student and course is full | `WaitlistServiceTest#addsStudentToWaitlistWhenCourseIsFull` & `RegistrationSystemTest#waitlistsSecondStudentWhenCourseIsFull` |
+| **R1** | Invalid student ID | `ValidationServiceTest#checksStudentIdLengthAndLeadingZeros`, `ValidationServiceTest#rejectsStudentIdsWithInvalidCharacters`, `ValidationServiceTest#rejectsMissingStudentIds` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
+| **R2** | Invalid course code | `ValidationServiceTest#checksCourseCodeLengthBoundaries`, `ValidationServiceTest#rejectsCourseCodesWithInvalidCharacters`, `ValidationServiceTest#rejectsMissingCourseCodes` & `RegistrationSystemTest#rejectsInvalidStudentIdAndInvalidCourseCode` |
+| **R3** | Inactive student | `EligibilityServiceTest#inactiveStudentIsIneligible` & `RegistrationSystemTest#rejectsInactiveMissingPrerequisiteAndOverCreditLimit` |
+| **R4** | Missing or uncompleted prerequisite | `EligibilityServiceTest#missingPrerequisiteIsIneligible` & `RegistrationSystemTest#rejectsInactiveMissingPrerequisiteAndOverCreditLimit` |
+| **R5** | Total credits exceed `maxCredits` | `EligibilityServiceTest#checksCreditLimitBoundaries` (`28 + 3 > 30`) & `RegistrationSystemTest#rejectsInactiveMissingPrerequisiteAndOverCreditLimit` |
+| **R6** | Student is already enrolled or waitlisted | `EnrollmentServiceTest#rejectsStudentAlreadyEnrolledByIdWithoutChanges`, `EnrollmentServiceTest#rejectsStudentAlreadyWaitlistedByIdWithoutChanges`, `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyEnrolledById`, `WaitlistServiceTest#rejectsAddToWaitlistWhenStudentAlreadyWaitlistedById` & `RegistrationSystemTest#rejectsDuplicateRegistrationForSameStudent` |
+| **R7** | Valid, eligible student and free seat exists | `EligibilityServiceTest#eligibleWhenAllConditionsHold`, `EnrollmentServiceTest#enrollsStudentAndUpdatesCourseAndStudent` & `RegistrationSystemTest#registersEligibleStudentWhenCourseHasCapacity` |
+| **R8** | Valid, eligible student and course is full | `EnrollmentServiceTest#rejectsEnrollmentWhenCourseIsFullWithoutChanges`, `WaitlistServiceTest#addsStudentToWaitlistWhenCourseIsFull` & `RegistrationSystemTest#waitlistsSecondStudentWhenCourseIsFull` |
 
 ---
 

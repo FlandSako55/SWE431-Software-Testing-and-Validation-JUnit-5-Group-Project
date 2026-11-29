@@ -21,7 +21,16 @@ Each service in our Course Registration System solves a different type of proble
 * **Techniques:** Equivalence Partitioning, Boundary Value Analysis, `@ParameterizedTest` (`@CsvSource`, `@NullAndEmptySource`).
 * **Target Inputs:** Valid 9-digit ASCII student IDs vs. 8/10 digits, letters, spaces, `null`, and empty strings; valid course codes (`2–4` uppercase ASCII letters + `3` digits) vs. wrong lengths, lowercase/non-ASCII characters, `null`, and empty strings.
 
-*(Test method names will be added when `feat/validation` is merged.)*
+#### Test Case List (6 Parameterized Test Methods — 34 Invocations + `facadeProvidesService`)
+
+| ID | Test Method | Technique & Type | Inputs | Expected Result | Why We Chose This Test (Justification) |
+|---|---|---|---|---|---|
+| **VA-01** | `checksStudentIdLengthAndLeadingZeros` | BVA (`8, 9, 10`) & EP — `@ParameterizedTest` (4 runs) | `"20241234"` (`8` digits), `"202412345"` (`9` digits), `"2024123456"` (`10` digits), `"000000001"` (leading zeros) | `false, true, false, true` | Verifies exact 9-digit boundaries (`8` and `10` rejected) and confirms leading zeros are valid ASCII digits. |
+| **VA-02** | `rejectsStudentIdsWithInvalidCharacters` | EP — Invalid Characters (`@ParameterizedTest`, 7 runs) | `"20241234a"`, `"20241234٣"` (Unicode digit), leading/trailing/internal spaces, blanks, newline | `false` for all 7 | Ensures `[0-9]{9}` rejects letters, non-ASCII digits (`٣` matched by `\d`), and untrimmed whitespace. |
+| **VA-03** | `rejectsMissingStudentIds` | EP — Null & Empty (`@NullAndEmptySource`, 2 runs) | `null`, `""` | `false` for both | Confirms missing student IDs safely return `false` without throwing `NullPointerException`. |
+| **VA-04** | `checksCourseCodeLengthBoundaries` | BVA (`1/2/4/5` letters, `2/3/4` digits) — `@ParameterizedTest` (7 runs) | `"S431"`, `"CS101"`, `"SWE431"`, `"MATH201"`, `"SWEXY431"`, `"SWE43"`, `"SWE4310"` | `true` for 2–4 letters + 3 digits; `false` outside | Tests exact prefix (`2–4` letters) and suffix (`3` digits) boundaries to catch off-by-one quantifier bugs. |
+| **VA-05** | `rejectsCourseCodesWithInvalidCharacters` | EP — Invalid Format & Characters (`@ParameterizedTest`, 12 runs) | `"swe431"`, `"SwE431"`, `"ŞWE431"`, `"SWE43٣"`, `"SW1431"`, `"xSWE431"`, `"SWE431x"`, spaces, blanks, newline | `false` for all 12 | Confirms full-string ASCII matching rejects lowercase, Turkish/Unicode characters, and extra prefixes/suffixes. |
+| **VA-06** | `rejectsMissingCourseCodes` | EP — Null & Empty (`@NullAndEmptySource`, 2 runs) | `null`, `""` | `false` for both | Ensures `null` and empty course codes safely return `false`. |
 
 ---
 
@@ -45,7 +54,19 @@ Each service in our Course Registration System solves a different type of proble
 
 * **Techniques:** Boundary Value Analysis (`0`, `max - 1`, `max`, `max + 1`), Duplicate Check by `studentId`, Exception Assertions, State Check on `REJECTED`.
 
-*(Test method names will be added when `feat/enrollment` is merged.)*
+#### Test Case List (7 Behavior Tests — 9 Invocations + `facadeProvidesService`)
+
+Fixture: course `SWE431` (`credits = 3`, `cap = 2`); active student `ali` (`202412345`, `max = 30`).
+
+| ID | Test Method | Technique & Type | Inputs | Expected Result | Why We Chose This Test (Justification) |
+|---|---|---|---|---|---|
+| **EN-01** | `checksCapacityAtBoundaryCounts` | BVA (`max - 1, max, max + 1`) — `@ParameterizedTest` (3 runs) | Course (`cap = 2`) with `1`, `2`, and `3` enrolled students | `true, false, false` | Verifies `hasCapacity` across `max - 1`, `max`, and `max + 1` boundaries to catch `<` vs. `<=` bugs. |
+| **EN-02** | `zeroCapacityCourseHasNoCapacity` | BVA (`capacity = 0`) — Invalid | Empty course with `capacity = 0` | `false` | Confirms a zero-seat course never reports free capacity even when no students are enrolled. |
+| **EN-03** | `enrollsStudentAndUpdatesCourseAndStudent` | EP — Valid & Dual State Check (`max - 1`) | Course (`cap = 2`) with `ayse` enrolled; enroll `ali` | `ENROLLED`; `ali` added to both course roster (`size = 2`) and `ali.enrolledCourses` | Verifies successful enrollment updates both `Course` and `Student` records when taking the last free seat. |
+| **EN-04** | `rejectsEnrollmentWhenCourseIsFullWithoutChanges` | BVA (`max`) & State Check — Invalid | Full course (`2 / 2` enrolled); enroll `ali` | `REJECTED`; roster stays `2`, `ali.enrolledCourses` stays empty | Ensures full-course enrollment returns `REJECTED` (without throwing) and leaves state untouched. |
+| **EN-05** | `rejectsStudentAlreadyEnrolledByIdWithoutChanges` | ID-based Duplicate & State Check | Separate `Student` with `ali`'s ID already enrolled; `ali` (enrolled in `CS101`) calls `enroll` | `REJECTED`; roster stays `1`, `ali` keeps only `CS101` | Verifies duplicate check matches by `studentId` rather than object reference, with zero side effects. |
+| **EN-06** | `rejectsStudentAlreadyWaitlistedByIdWithoutChanges` | ID-based Duplicate & State Check | Separate `Student` with `ali`'s ID already waitlisted; `ali` (enrolled in `CS101`) calls `enroll` | `REJECTED`; enrolled list empty, waitlist stays `1`, `ali` keeps only `CS101` | Prevents waitlisted students from bypassing the queue via direct `enroll`, leaving all lists unchanged. |
+| **EN-07** | `throwsForNullArguments` | Exception Assertion | `hasCapacity(null)`, `enroll(null, course)`, `enroll(ali, null)` | `IllegalArgumentException` in all 3 cases | Enforces null-safety contract across both public methods of `EnrollmentService`. |
 
 ---
 
@@ -104,3 +125,20 @@ JaCoCo reports 100% line and 100% branch coverage for `WithdrawalService`. The t
 | **INT-06** | `fullFlowRegisterWaitlistWithdrawAndPromote` | Integration — Full Lifecycle | `register(ali)` → `register(ayse)` → `withdraw(ali)` → `promoteNextStudent` | `ayse` promoted; `ali` removed, `ayse` enrolled | Tests the complete registration, waitlist, withdrawal, and promotion lifecycle. |
 | **INT-07** | `promoteNextStudentUsesCreditLookupToSkipIneligibleCandidate` | Integration — Credit Lookup | `ayse` (`29` cr) then `mehmet` (`15` cr) waitlisted | `ayse` skipped, `mehmet` promoted | Verifies `ToIntFunction` credit lookup integrates with `EligibilityService`. |
 | **INT-08** | `throwsForNullOrNegativeArguments` | Integration — Exception | `null` args or `-1` credits in `register` / `promoteNextStudent` | `IllegalArgumentException` | Verifies facade-level argument guards. |
+
+---
+
+## 3. Suite-Wide Summary
+
+Running `mvn clean test` executes **86 distinct JUnit 5 test invocations** across 7 test classes (`0` failures, `0` errors) and achieves **100% line coverage and 100% branch coverage** across all five services and `RegistrationSystem`:
+
+| Test Suite | Owner | Behavior / Model Methods | Facade Check | Total JUnit Runs | Target Class Coverage (Line / Branch) |
+|---|---|---:|---:|---:|---|
+| `ValidationServiceTest` | Member 1 | 6 (`@ParameterizedTest`) | 1 | **35** | `ValidationService`: 100% / 100% (`8/8`) |
+| `EligibilityServiceTest` | Member 2 | 5 (incl. 1 `@ParameterizedTest`) | 1 | **8** | `EligibilityService`: 100% / 100% (`16/16`) |
+| `EnrollmentServiceTest` | Member 3 | 7 (incl. 1 `@ParameterizedTest`) | 1 | **10** | `EnrollmentService`: 100% / 100% (`14/14`) |
+| `WithdrawalServiceTest` | Member 4 | 7 | 1 | **8** | `WithdrawalService`: 100% / 100% (`12/12`) |
+| `WaitlistServiceTest` | Member 5 | 12 | 1 | **13** | `WaitlistService`: 100% / 100% (`22/22`) |
+| `RegistrationSystemTest` | Member 5 | 8 (End-to-End Integration) | — | **8** | `RegistrationSystem`: 100% / 100% (`18/18`) |
+| `CourseTest` | Shared Model | 4 | — | **4** | `Course` & `Student`: 100% branch (`6/6`) |
+| **Total** | **All 5 Members** | **49** | **5** | **86** | **All Services & Facade: 100% Line / 100% Branch** |
