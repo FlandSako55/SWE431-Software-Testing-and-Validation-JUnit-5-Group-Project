@@ -53,7 +53,21 @@ Each service in our Course Registration System solves a different type of proble
 
 * **Techniques:** Equivalence Partitioning, Removal by `studentId` (different object instance), Exception Assertions, Regression Testing (`docs/regression.md`).
 
-*(Test method names will be added when `feat/withdrawal` is merged.)*
+#### Test Case List (7 Behavior Tests + `facadeProvidesService`)
+
+Fixture: course `SWE431` (`cap = 2`); `ali` (`202412345`) is enrolled, on both the course list and his own `enrolledCourses`.
+
+| ID | Test Method | Technique & Type | Inputs | Expected Result | Why We Chose This Test (Justification) |
+|---|---|---|---|---|---|
+| **WD-01** | `withdrawRemovesStudentFromCourse` | EP — Valid | Withdraw enrolled `ali` | `true`; `ali` is no longer in the course list, list is empty | Checks the course side of the withdrawal. |
+| **WD-02** | `withdrawRemovesCourseFromStudent` | EP — Valid & Regression | Withdraw enrolled `ali` | `true`; `SWE431` removed from `ali`'s `enrolledCourses` | Checks the student side, so the two records stay in sync. Caught Regression 1. |
+| **WD-03** | `withdrawFindsStudentByIdNotByObject` | ID-based Matching & Regression | A new `Student` object with `ali`'s ID `202412345` | `true`; the ID is no longer enrolled, the new object's `enrolledCourses` is empty | `Student` has no `equals`, so the listed student must be found by ID, not by object. Caught Regression 1 and Regression 2. |
+| **WD-04** | `notEnrolledStudentReturnsFalseWithoutChanges` | EP — Invalid & State Check | `ayse` (`202400001`, enrolled only in `CS101`); a student with a `null` ID | `false` for both; course list still has `ali`, `ayse` still has only `CS101` | A failed withdrawal must not change the course or the student. |
+| **WD-05** | `withdrawLeavesOtherStudentsEnrolled` | EP — Valid & State Check | `ali` and `ayse` enrolled, withdraw `ali` | `true`; `ayse` stays enrolled on both sides, list size `1` | Only the requested student may be removed. |
+| **WD-06** | `withdrawDoesNotPromoteFromWaitlist` | Responsibility Separation | `mehmet` waitlisted; withdraw `mehmet`, then `ali` | `false` for `mehmet`, `true` for `ali`; `mehmet` still waitlisted and not enrolled | A waitlisted student is not enrolled, and withdrawal does not promote anyone (`promoteNextStudent` does that). |
+| **WD-07** | `throwsForNullArguments` | Exception Assertion | `null` student, `null` course | `IllegalArgumentException`; `ali` still enrolled | Protects `withdraw` from `null` arguments without changing state. |
+
+JaCoCo reports 100% line and 100% branch coverage for `WithdrawalService`. The two regression cycles that these tests caught are described in [regression.md](regression.md).
 
 ---
 
