@@ -28,6 +28,7 @@ Last updated: 2026-11-29
 | #6 | KaganxSahin (Kağan Şahin) | Implement registration input validation and parameterized tests | Merged 2026-11-29 (squash) |
 | #7 | CoderRoninn (Doğukan Süme) | Implement enrollment service and tests | Merged 2026-11-29 (merge commit) |
 | #8 | FlandSako55 (Ali Yekta Dalkılıç) | Feat/waitlist | Merged 2026-11-29 (merge commit) |
+| #9 | erengc (Deniz Eren Gençtürk) | Update contribution record and add Member 4 test list | Open (opened 2026-11-29) |
 
 ## Work by member
 
@@ -80,7 +81,7 @@ Last updated: 2026-11-29
 - Ran two regression cycles (defect → FAIL → fix → PASS) and documented
   them in `docs/regression.md`.
 - Wrote this contribution record and the Member 4 test list in
-  `docs/test-design.md`.
+  `docs/test-design.md` (updated in PR #9).
 - PR #5, branch `feat/withdrawal`, merge commit `451afdb`, commits:
 
 | Commit | Message |
