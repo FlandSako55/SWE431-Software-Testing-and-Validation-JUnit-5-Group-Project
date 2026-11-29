@@ -11,10 +11,10 @@ Last updated: 2026-11-29
 | Member | Name (GitHub) | Role | Branch | Status |
 |---|---|---|---|---|
 | 1 | Kağan Şahin (`KaganxSahin`) | Validation + Parameterized Test + README | `feat/validation` | Merged (#6) |
-| 2 | Samed Tevin (`samedTevin`) | Eligibility & Prerequisites + Decision Table + Test Design | `feat/eligibility` | Merged (#4) |
-| 3 | Doğukan Süme (`CoderRoninn`) | Capacity & Duplicate + Exception Assertion + Coverage | `feat/enrollment` | Merged (#7) |
-| 4 | Deniz Eren Gençtürk (`erengc`) | Course Withdrawal + Regression Test + Contribution Record | `feat/withdrawal` | Merged (#5) |
-| 5 (leader) | Ali Yekta Dalkılıç (`FlandSako55`) | Waitlist & Promotion + CFG & Basis Paths + Integration | `feat/waitlist` | Merged (#8) |
+| 2 | Samed Tevin (`samedTevin`) | Eligibility & Prerequisites + Decision Table + Test Design | `feat/eligibility` | Merged (#4, #12) |
+| 3 | Doğukan Süme (`CoderRoninn`) | Capacity & Duplicate + Exception Assertion + Coverage | `feat/enrollment` | Merged (#7, #10) |
+| 4 | Deniz Eren Gençtürk (`erengc`) | Course Withdrawal + Regression Test + Contribution Record | `feat/withdrawal` | Merged (#5, #9) |
+| 5 (leader) | Ali Yekta Dalkılıç (`FlandSako55`) | Waitlist & Promotion + CFG & Basis Paths + Integration | `feat/waitlist` | Merged (#8, #11) |
 
 ## Pull requests
 
@@ -28,7 +28,10 @@ Last updated: 2026-11-29
 | #6 | KaganxSahin (Kağan Şahin) | Implement registration input validation and parameterized tests | Merged 2026-11-29 (squash) |
 | #7 | CoderRoninn (Doğukan Süme) | Implement enrollment service and tests | Merged 2026-11-29 (merge commit) |
 | #8 | FlandSako55 (Ali Yekta Dalkılıç) | Feat/waitlist | Merged 2026-11-29 (merge commit) |
-| #9 | erengc (Deniz Eren Gençtürk) | Update contribution record and add Member 4 test list | Open (opened 2026-11-29) |
+| #9 | erengc (Deniz Eren Gençtürk) | Update contribution record and add Member 4 test list | Merged 2026-11-29 (merge commit) |
+| #10 | CoderRoninn (Doğukan Süme) | Add final JaCoCo coverage report | Merged 2026-11-29 (merge commit) |
+| #11 | FlandSako55 (Ali Yekta Dalkılıç) | docs: add JUnit run results | Merged 2026-11-29 (squash) |
+| #12 | samedTevin (Samed Tevin) | Complete Member 1 and Member 3 test lists and rule mappings | Merged 2026-11-29 (squash) |
 
 ## Work by member
 
@@ -55,7 +58,11 @@ Last updated: 2026-11-29
 - Wrote `EligibilityServiceTest` (5 test methods, 7 runs with the
   parameterized test).
 - Wrote `docs/decision-table.md` and `docs/test-design.md`.
+- Completed the Member 1 and Member 3 test lists and the suite-wide summary
+  in `docs/test-design.md`, and mapped every decision table rule to its
+  test methods.
 - PR #4, commit `063f558`.
+- PR #12, squash-merged as commit `2d21d95`.
 
 ### Member 3 — Doğukan Süme (`CoderRoninn`)
 
@@ -63,13 +70,21 @@ Last updated: 2026-11-29
   duplicate check done by student ID.
 - Wrote `EnrollmentServiceTest` (7 behavior tests + `facadeProvidesService`,
   10 runs with the parameterized test).
-- The final JaCoCo coverage report (`docs/coverage/`) is not on `main` yet.
+- Added the final JaCoCo coverage report in `docs/coverage/` (all 86 tests
+  pass; 98.68% line and 100% branch coverage in total, 100% line and
+  branch for every service and `RegistrationSystem`).
 - PR #7, merge commit `11811cc`, commits:
 
 | Commit | Message |
 |---|---|
 | `091b845` | Implement enrollment service |
 | `4ebcdb8` | Add enrollment service tests |
+
+- PR #10, merge commit `9352c66`, commit:
+
+| Commit | Message |
+|---|---|
+| `17ff9ff` | docs: add JaCoCo coverage report |
 
 ### Member 4 — Deniz Eren Gençtürk (`erengc`)
 
@@ -94,6 +109,14 @@ Last updated: 2026-11-29
 | `0909426` | Add regression report and contribution record |
 | `48bd01b` | Add PR #5 to contribution record |
 
+- PR #9, merge commit `e8debd3`, commits:
+
+| Commit | Message |
+|---|---|
+| `a102efc` | Add Member 4 test list to test design |
+| `5348eff` | Update contribution record with PRs #6, #7 and #8 |
+| `9d80d5b` | Add PR #9 to contribution record |
+
 ### Member 5 (leader) — Ali Yekta Dalkılıç (`FlandSako55`)
 
 - Implemented `WaitlistService` (`addToWaitlist`, `promoteNextStudent`).
@@ -103,6 +126,9 @@ Last updated: 2026-11-29
   `promoteNextStudent` (`V(G) = 6`, six basis paths, each with a test).
 - Added the Member 5 test list to `docs/test-design.md` and test names to
   the decision table rule mapping.
+- Ran the full suite and added the JUnit run results to
+  `docs/test-results/` (86 tests, 0 failures, 0 errors, with the Surefire
+  summaries).
 - PR #8, merge commit `08fbbff`, commits:
 
 | Commit | Message |
@@ -112,3 +138,5 @@ Last updated: 2026-11-29
 | `dec7396` | test(integration): add RegistrationSystemTest end-to-end tests |
 | `6a54cb2` | docs(test-design): update Member 5 test list and decision table mapping |
 | `d9e942d` | docs(cfg): add CFG image and McCabe baseline paths |
+
+- PR #11, squash-merged as commit `82033cb`.
