@@ -13,27 +13,27 @@ This document presents the white-box **Control-Flow Graph (CFG)** and **McCabe B
 From `src/main/java/com/registration/service/WaitlistService.java`:
 
 ```java
-43: public Student promoteNextStudent(Course course, Predicate<Student> eligibility) {
-44:     if (course == null || eligibility == null) {
-45:         throw new IllegalArgumentException("Course and eligibility predicate are required");
-46:     }
-47:     if (course.getEnrolledStudents().size() >= course.getCapacity()) {
-48:         return null;
-49:     }
-50:     Student candidate;
-51:     while ((candidate = course.pollWaitlist()) != null) {
-52:         if (course.isEnrolled(candidate.getStudentId())) {
-53:             continue;
-54:         }
-55:         if (!eligibility.test(candidate)) {
-56:             continue;
-57:         }
-58:         course.addEnrolledStudent(candidate);
-59:         candidate.enrollInCourse(course.getCourseCode());
-60:         return candidate;
-61:     }
-62:     return null;
-63: }
+45: public Student promoteNextStudent(Course course, Predicate<Student> eligibility) {
+46:     if (course == null || eligibility == null) {
+47:         throw new IllegalArgumentException("Course and eligibility predicate are required");
+48:     }
+49:     if (course.getEnrolledStudents().size() >= course.getCapacity()) {
+50:         return null;
+51:     }
+52:     Student candidate;
+53:     while ((candidate = course.pollWaitlist()) != null) {
+54:         if (course.isEnrolled(candidate.getStudentId())) {
+55:             continue;
+56:         }
+57:         if (!eligibility.test(candidate)) {
+58:             continue;
+59:         }
+60:         course.addEnrolledStudent(candidate);
+61:         candidate.enrollInCourse(course.getCourseCode());
+62:         return candidate;
+63:     }
+64:     return null;
+65: }
 ```
 
 ---
@@ -42,37 +42,43 @@ From `src/main/java/com/registration/service/WaitlistService.java`:
 
 | Node | Description | Source Lines |
 |---|---|---|
-| **N1** | Entry & null check: `if (course == null \|\| eligibility == null)` | L43–44 |
-| **N2** | `throw new IllegalArgumentException(...)` | L45 |
-| **N3** | Capacity check: `if (course.getEnrolledStudents().size() >= course.getCapacity())` | L47 |
-| **N4** | `return null` (no capacity) | L48 |
-| **N5** | Loop header: `while ((candidate = course.pollWaitlist()) != null)` | L50–51 |
-| **N6** | Already-enrolled check: `if (course.isEnrolled(candidate.getStudentId()))` | L52 |
-| **N7** | `continue` (skip already-enrolled candidate) | L53 |
-| **N8** | Eligibility check: `if (!eligibility.test(candidate))` | L55 |
-| **N9** | `continue` (skip ineligible candidate) | L56 |
-| **N10** | Enroll candidate, update student, `return candidate` | L58–60 |
-| **N11** | `return null` (waitlist exhausted) | L62 |
-| **N12** | Method Exit | L63 |
+| **N1** | Entry & null check: `if (course == null \|\| eligibility == null)` | L45–44 |
+| **N2** | `throw new IllegalArgumentException(...)` | L47 |
+| **N3** | Capacity check: `if (course.getEnrolledStudents().size() >= course.getCapacity())` | L49 |
+| **N4** | `return null` (no capacity) | L50 |
+| **N5** | Loop header: `while ((candidate = course.pollWaitlist()) != null)` | L52–51 |
+| **N6** | Already-enrolled check: `if (course.isEnrolled(candidate.getStudentId()))` | L54 |
+| **N7** | `continue` (skip already-enrolled candidate) | L55 |
+| **N8** | Eligibility check: `if (!eligibility.test(candidate))` | L57 |
+| **N9** | `continue` (skip ineligible candidate) | L58 |
+| **N10** | Enroll candidate, update student, `return candidate` | L60–60 |
+| **N11** | `return null` (waitlist exhausted) | L64 |
+| **N12** | Method Exit | L65 |
 
 ---
 
 ## 4. Control-Flow Graph (CFG)
 
+![Control-flow graph of promoteNextStudent](cfg-promoteNextStudent.svg)
+
+Purple nodes are decisions; dashed edges return to the loop header `N5`. A PNG copy for
+slides is in [`cfg-promoteNextStudent.png`](cfg-promoteNextStudent.png). The same graph
+in Mermaid form (rendered by GitHub):
+
 ```mermaid
 flowchart TD
-    N1{"N1: course == null || eligibility == null (L44)"}
-    N2["N2: throw IllegalArgumentException (L45)"]
-    N3{"N3: enrolled.size >= capacity (L47)"}
-    N4["N4: return null (L48)"]
-    N5{"N5: (candidate = pollWaitlist()) != null (L51)"}
-    N6{"N6: isEnrolled(candidateId) (L52)"}
-    N7["N7: continue (L53)"]
-    N8{"N8: !eligibility.test(candidate) (L55)"}
-    N9["N9: continue (L56)"]
-    N10["N10: enroll & return candidate (L58-60)"]
-    N11["N11: return null (L62)"]
-    N12(["N12: Exit (L63)"])
+    N1{"N1: course == null || eligibility == null (L46)"}
+    N2["N2: throw IllegalArgumentException (L47)"]
+    N3{"N3: enrolled.size >= capacity (L49)"}
+    N4["N4: return null (L50)"]
+    N5{"N5: (candidate = pollWaitlist()) != null (L53)"}
+    N6{"N6: isEnrolled(candidateId) (L54)"}
+    N7["N7: continue (L55)"]
+    N8{"N8: !eligibility.test(candidate) (L57)"}
+    N9["N9: continue (L58)"]
+    N10["N10: enroll & return candidate (L60-60)"]
+    N11["N11: return null (L64)"]
+    N12(["N12: Exit (L65)"])
 
     N1 -->|true| N2
     N1 -->|false| N3
@@ -105,24 +111,52 @@ flowchart TD
   12. `N8 -> N9`, 13. `N8 -> N10`, 14. `N9 -> N5`,
   15. `N10 -> N12`, 16. `N11 -> N12`
 
-$$V(G) = E - N + 2 = 16 - 12 + 2 = 6$$
+$$V(G) = E - N + 2P = 16 - 12 + 2(1) = 6$$
 
-**Cross-check with decision nodes ($P$):**
+($P$ = number of connected components; the graph of a single method has $P = 1$.)
+
+**Cross-check with the number of decisions ($d$):**
 There are `5` decision nodes (`N1`, `N3`, `N5`, `N6`, `N8`), so:
 
-$$V(G) = P + 1 = 5 + 1 = 6$$
+$$V(G) = d + 1 = 5 + 1 = 6$$
 
 Both formulas agree: there are **6** linearly independent basis paths.
 
+> **Note on the compound condition:** `N1` treats `course == null || eligibility == null`
+> as one decision. If each operand is modeled as a separate decision node, the graph
+> has one more decision and $V(G) = 7$. The extra path (`course != null`,
+> `eligibility == null`) is already covered: `throwsForNullArguments` checks both a null
+> course and a null predicate, and JaCoCo reports 22/22 branches covered.
+
 ---
 
-## 6. Independent Basis Paths & Test Mapping
+## 6. Basis Paths with McCabe's Baseline Method
 
-| Path | Node Sequence | Input Condition | Expected Result | Test Method (`WaitlistServiceTest`) |
-|---|---|---|---|---|
-| **P1** | `N1 -> N2 -> N12` | `course == null` or `eligibility == null` | Throws `IllegalArgumentException` | `throwsForNullArguments` |
-| **P2** | `N1 -> N3 -> N4 -> N12` | Non-null args, `enrolled.size() >= capacity` | Returns `null`; waitlist untouched | `promoteReturnsNullWithoutTouchingQueueWhenNoCapacity` |
-| **P3** | `N1 -> N3 -> N5 -> N11 -> N12` | Capacity available, waitlist is empty | Returns `null` | `promoteReturnsNullWhenWaitlistIsEmpty` |
-| **P4** | `N1 -> N3 -> N5 -> N6 -> N7 -> N5 -> ... -> N12` | Capacity available, candidate already enrolled by `studentId` | Skips candidate (removed from queue), continues to next | `promoteSkipsAlreadyEnrolledCandidateById` |
-| **P5** | `N1 -> N3 -> N5 -> N6 -> N8 -> N9 -> N5 -> ... -> N12` | Capacity available, candidate not enrolled, `eligibility.test(candidate) == false` | Skips ineligible candidate (removed from queue), continues to next | `promoteSkipsIneligibleCandidateAndPromotesNext` |
-| **P6** | `N1 -> N3 -> N5 -> N6 -> N8 -> N10 -> N12` | Capacity available, candidate not enrolled, `eligibility.test(candidate) == true` | Enrolls candidate, updates both `Course` and `Student`, returns candidate | `promoteEnrollsFirstEligibleCandidateAndUpdatesBothRecords` |
+Procedure (Jorgensen, *Software Testing: A Craftsman's Approach*, Ch. 8):
+
+1. Select a **baseline path** that corresponds to a normal-case execution and passes
+   through as many decision nodes as possible.
+2. Retrace the baseline path, **flipping one decision at a time**: at each decision node
+   (outdegree ≥ 2) take the other edge, and keep the rest of the path as close to the
+   baseline as possible.
+3. Each flip produces a new path that is independent of the previous ones.
+4. Continue until the number of paths equals $V(G) = 6$.
+
+**Baseline (P1):** capacity is available and the first candidate in the waitlist is
+eligible and not already enrolled, so the candidate is promoted. It passes through all
+five decision nodes `N1, N3, N5, N6, N8`.
+
+| Path | Flipped decision | Node sequence | Input condition | Expected result | Test method (`WaitlistServiceTest`) |
+|---|---|---|---|---|---|
+| **P1** | Baseline | `N1 → N3 → N5 → N6 → N8 → N10 → N12` | Free seat; first candidate eligible, not enrolled | First candidate enrolled, both records updated, returned | `promoteEnrollsFirstEligibleCandidateAndUpdatesBothRecords` |
+| **P2** | Flip `N8` | `N1 → N3 → N5 → N6 → N8 → N9 → N5 → N6 → N8 → N10 → N12` | First candidate ineligible, second eligible | First skipped and removed from queue; second enrolled and returned | `promoteSkipsIneligibleCandidateAndPromotesNext` |
+| **P3** | Flip `N6` | `N1 → N3 → N5 → N6 → N7 → N5 → N6 → N8 → N10 → N12` | First candidate already enrolled (same ID), second eligible | First skipped and removed from queue; second enrolled and returned | `promoteSkipsAlreadyEnrolledCandidateById` |
+| **P4** | Flip `N5` | `N1 → N3 → N5 → N11 → N12` | Free seat, waitlist empty | Returns `null` | `promoteReturnsNullWhenWaitlistIsEmpty` |
+| **P5** | Flip `N3` | `N1 → N3 → N4 → N12` | No free seat | Returns `null`, waitlist untouched | `promoteReturnsNullWithoutTouchingQueueWhenNoCapacity` |
+| **P6** | Flip `N1` | `N1 → N2 → N12` | `course == null` or `eligibility == null` | Throws `IllegalArgumentException` | `throwsForNullArguments` |
+
+All six paths are feasible, and each one has a JUnit test. Together they cover every
+edge of the CFG; JaCoCo reports 100% line and 100% branch coverage for
+`WaitlistService`. The extra test `promoteReturnsNullAndEmptiesQueueWhenNoEligibleCandidate`
+covers the loop-exit case after skipping candidates
+(`N1 → N3 → N5 → N6 → N8 → N9 → N5 → N11 → N12`).
